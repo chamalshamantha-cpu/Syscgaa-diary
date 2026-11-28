@@ -54,7 +54,7 @@
         height: 100vh; height: 100dvh;
       }
       button, select, input { font: inherit; color: inherit; }
-      button, select, input[type="time"], input[type="text"] { min-height: 44px; }
+      button, select, input[type="time"], input[type="text"], input[type="number"] { min-height: 44px; }
       button { cursor: pointer; }
 
       .wrap { max-width: 640px; margin: 0 auto; padding: 0 14px 96px; width: 100%; flex: 1; min-height: 0; overflow-y: auto; scroll-padding-bottom: 110px; }
@@ -125,11 +125,21 @@
       .plan-box .plabel { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; }
       .field { margin-bottom: 12px; }
       .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-      .field select, .field input[type="text"] {
+      .field select, .field input[type="text"], .field input[type="number"] {
         width: 100%; border: 1px solid var(--line); border-radius: 10px;
         background: var(--surface); padding: 8px 10px;
       }
       .field input[type="text"] { margin-top: 8px; }
+      .field input[type="number"] { font-variant-numeric: tabular-nums; }
+      .check-row { margin-bottom: 12px; }
+      .check-row label {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 0.92rem; font-weight: 600; min-height: 44px; cursor: pointer;
+      }
+      .check-row input[type="checkbox"] {
+        width: 22px; height: 22px; flex: 0 0 auto; margin: 0;
+        accent-color: var(--accent);
+      }
       .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .time-row input[type="time"] {
         width: 100%; border: 1px solid var(--line); border-radius: 10px;
@@ -310,12 +320,15 @@
         };
 
         // Days already collected: Nov 1, 2, 4, 9 are already entered in
-        // SYSCGAA. Nov 15, 21, 22, 23, 24, 25 reached Muse via the
+        // SYSCGAA. Nov 15, 21, 22, 23, 24, 25, 26 reached Muse via the
         // Google Form auto-send and are baked in here so they show
         // pre-filled and confirmed even offline. (Nov 22 verified in
         // the responses Sheet's published CSV on 2026-11-25: weekend
         // holiday, no times. Nov 24 verified in the same CSV on
-        // 2026-11-25: Il Poya government holiday, no times.) Days
+        // 2026-11-25: Il Poya government holiday, no times. Nov 26:
+        // Hamingala field visit 8:25 AM–12:39 PM, elders-society
+        // inspection — differs from the plan's self-employment
+        // inspection, so DEVIATION is ticked; KM 15.) Days
         // saved on this phone are also kept in localStorage and
         // overlaid on top of these — see the persistence block below.
         // Nov 20 has NOT been received yet, so it stays empty.
@@ -329,7 +342,8 @@
           22: { arrival: "", departure: "", place: WEEKEND, work: WEEKEND },
           23: { arrival: "08:45", departure: "16:35", place: OFFICE_PLACE, work: OFFICE_WORK },
           24: { arrival: "", departure: "", place: GOV_HOLIDAY, work: GOV_HOLIDAY },
-          25: { arrival: "09:02", departure: "13:35", place: OFFICE_PLACE, work: "කාර්යාල රාජකාරි (වරුව නිවාඩු)" }
+          25: { arrival: "09:02", departure: "13:35", place: OFFICE_PLACE, work: "කාර්යාල රාජකාරි (වරුව නිවාඩු)" },
+          26: { arrival: "08:25", departure: "12:39", place: "හාමිංගල", work: ELDERS, km: "15", deviation: true }
         };
         // Subset of PREFILLED that is already inside SYSCGAA itself (the
         // rest, e.g. Nov 21, reached Muse via the form but is not in
@@ -342,6 +356,23 @@
           "මිරිස්වත්ත", "නාඹරඅත්ත", "නුගේතොට", "පරණ ජනපදය", "පාත වැලිවිටිය",
           "පාත වැලිවිටිය උතුර", "පොල්ගහවිල", "තනබද්දේගම", "වඩුවැලිවිටිය දකුණ", "වඩුවැලිවිටිය උතුර"
         ];
+        // Round-trip KM from the office to each GN division (whole km,
+        // minimum 15). Keyed by the Sinhala division name used in the
+        // place dropdown: Agaliya 15, Ampegama 20, Divithura 15,
+        // Divithura East 15, Divithura South 15, Athkadura 16,
+        // Galaheankanda 20, Hamingala 15, Kuttiyawaththa 15,
+        // Maddevila 15, Miriswaththa 15, Nambara-atta 15, Nugethota 15,
+        // Old Colony 15, Patha Welivitiya 15, Patha Welivitiya North 21,
+        // Polgahavila 15, Thanabaddegama 15, Waduwalivitiya South 20,
+        // Waduwelivitiya North 21.
+        var GN_KM = {
+          "අගලිය": 15, "අම්පේගම": 20, "දිවිතුර": 15, "දිවිතුර නැගෙනහිර": 15,
+          "දිවිතුර දකුණ": 15, "ඇත්කඳුර": 16, "ගලහේන්කන්ද": 20, "හාමිංගල": 15,
+          "කුට්ටියාවත්ත": 15, "මද්දේවිල": 15, "මිරිස්වත්ත": 15, "නාඹරඅත්ත": 15,
+          "නුගේතොට": 15, "පරණ ජනපදය": 15, "පාත වැලිවිටිය": 15,
+          "පාත වැලිවිටිය උතුර": 21, "පොල්ගහවිල": 15, "තනබද්දේගම": 15,
+          "වඩුවැලිවිටිය දකුණ": 20, "වඩුවැලිවිටිය උතුර": 21
+        };
         var PLACE_OPTIONS = [OFFICE_PLACE, WEEKEND, GOV_HOLIDAY].concat(GN_DIVISIONS);
         var WORK_OPTIONS = [OFFICE_WORK, MIN_FAC, SELF_EMP, ELDERS, WEEKEND, GOV_HOLIDAY, "--"];
         var CUSTOM = "__custom__";
@@ -377,6 +408,7 @@
               obj[day] = {
                 arrival: s.arrival || "", departure: s.departure || "",
                 place: s.place || "", work: s.work || "",
+                km: s.km || "", deviation: !!s.deviation, duty: !!s.duty,
                 sent: !!daySent[day]
               };
             }
@@ -407,7 +439,8 @@
             if (!e || typeof e !== "object") return;
             state[k] = {
               arrival: e.arrival || "", departure: e.departure || "",
-              place: e.place || "", work: e.work || ""
+              place: e.place || "", work: e.work || "",
+              km: e.km || "", deviation: !!e.deviation, duty: !!e.duty
             };
             daySent[k] = !!e.sent;
           });
@@ -422,6 +455,8 @@
         var F_DEPARTURE = "entry.398761726";  // time question: _hour/_minute (24h)
         var F_PLACE = "entry.1089564560";
         var F_WORK = "entry.1594076678";
+        var F_KM = "entry.1555397228";        // දුර (KM) — sent only when filled
+        var F_DEV = "entry.212826955";        // DEVIATION — "ඔව්" sent only when ticked
 
         // day -> true while a send for that day is waiting on confirmation.
         var daySending = {};
@@ -443,6 +478,8 @@
           }
           p.set(F_PLACE, e.place || "");
           p.set(F_WORK, e.work || "");
+          if (e.km) p.set(F_KM, String(e.km));
+          if (e.deviation) p.set(F_DEV, "ඔව්");
           return p;
         }
 
@@ -737,6 +774,77 @@
             }
           }
 
+          // ---- Duty leave (රාජකාරි නිවාඩු), KM and DEVIATION ----
+          function checkRow(text) {
+            var wrap = document.createElement("div");
+            wrap.className = "check-row";
+            var lab = document.createElement("label");
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            var sp = document.createElement("span");
+            sp.textContent = text;
+            lab.appendChild(cb); lab.appendChild(sp);
+            wrap.appendChild(lab);
+            return { wrap: wrap, box: cb };
+          }
+          var dutyF = checkRow("රාජකාරි නිවාඩු");
+          editor.insertBefore(dutyF.wrap, placeF.wrap);
+
+          var kmField = document.createElement("div");
+          kmField.className = "field";
+          var kmLabel = document.createElement("label");
+          kmLabel.textContent = "දුර (KM)";
+          var kmInput = document.createElement("input");
+          kmInput.type = "number";
+          kmInput.min = "0";
+          kmInput.step = "1";
+          kmInput.inputMode = "numeric";
+          kmInput.placeholder = "km";
+          kmField.appendChild(kmLabel);
+          kmField.appendChild(kmInput);
+          editor.appendChild(kmField);
+
+          var devF = checkRow("DEVIATION — plan එක වෙනස් වුණා");
+          editor.appendChild(devF.wrap);
+
+          // Auto KM + auto DEVIATION whenever place/work changes: a GN
+          // division fills its table distance, office/weekend/holiday
+          // clears KM, and any place or work that differs from the plan
+          // ticks DEVIATION. All three stay hand-editable afterwards.
+          function refreshAuto() {
+            var place = fieldValue(placeF, PLACE_OPTIONS);
+            var work = fieldValue(workF, WORK_OPTIONS);
+            if (Object.prototype.hasOwnProperty.call(GN_KM, place)) {
+              kmInput.value = GN_KM[place];
+            } else if (place === OFFICE_PLACE || place === WEEKEND || place === GOV_HOLIDAY) {
+              kmInput.value = "";
+            }
+            devF.box.checked = (place !== plan[0] || work !== plan[1]);
+          }
+          placeF.select.addEventListener("change", refreshAuto);
+          placeF.custom.addEventListener("input", refreshAuto);
+          workF.select.addEventListener("change", refreshAuto);
+          workF.custom.addEventListener("input", refreshAuto);
+
+          dutyF.box.addEventListener("change", function () {
+            if (dutyF.box.checked) {
+              // Place and work become free text (head office, district
+              // secretariat, training venue…); KM is measured from home,
+              // so it starts blank; the plan differs, so DEVIATION ticks.
+              placeF.select.value = CUSTOM; placeF.custom.style.display = "";
+              workF.select.value = CUSTOM; workF.custom.style.display = "";
+              kmInput.value = "";
+              devF.box.checked = true;
+              placeF.custom.focus();
+            } else {
+              setField(placeF, PLACE_OPTIONS, "");
+              setField(workF, WORK_OPTIONS, "");
+              kmInput.value = "";
+              devF.box.checked = false;
+            }
+            savedMsg.textContent = "";
+          });
+
           var actions = document.createElement("div");
           actions.className = "actions";
           var planBtn = document.createElement("button");
@@ -775,6 +883,8 @@
           function entrySummary(e) {
             var txt = (e.place || "") + (e.work && e.work !== e.place ? " · " + e.work : "");
             if (e.arrival || e.departure) txt += " · " + fmtTime(e.arrival) + (e.departure ? " – " + fmtTime(e.departure) : "");
+            if (e.km) txt += " · දුර " + e.km + " km";
+            if (e.deviation) txt += " · DEVIATION";
             return txt;
           }
 
@@ -800,6 +910,14 @@
             dep.input.value = s ? (s.departure || "") : "";
             setField(placeF, PLACE_OPTIONS, s ? s.place : "");
             setField(workF, WORK_OPTIONS, s ? s.work : "");
+            kmInput.value = s ? (s.km || "") : "";
+            devF.box.checked = s ? !!s.deviation : false;
+            dutyF.box.checked = s ? !!s.duty : false;
+            if (s && s.duty) {
+              // Duty-leave days keep place/work as free-text fields.
+              placeF.select.value = CUSTOM; placeF.custom.style.display = "";
+              workF.select.value = CUSTOM; workF.custom.style.display = "";
+            }
             savedMsg.textContent = "";
             pendingEntry = null;
             confirmRow.style.display = "none";
@@ -811,15 +929,21 @@
               arrival: arr.input.value,
               departure: dep.input.value,
               place: fieldValue(placeF, PLACE_OPTIONS),
-              work: fieldValue(workF, WORK_OPTIONS)
+              work: fieldValue(workF, WORK_OPTIONS),
+              km: kmInput.value.trim(),
+              deviation: devF.box.checked,
+              duty: dutyF.box.checked
             };
           }
 
-          function isEmpty(e) { return !e.place && !e.work && !e.arrival && !e.departure; }
+          function isEmpty(e) { return !e.place && !e.work && !e.arrival && !e.departure && !e.km; }
 
           planBtn.addEventListener("click", function () {
+            dutyF.box.checked = false;
             setField(placeF, PLACE_OPTIONS, plan[0]);
             setField(workF, WORK_OPTIONS, plan[1]);
+            kmInput.value = Object.prototype.hasOwnProperty.call(GN_KM, plan[0]) ? GN_KM[plan[0]] : "";
+            devF.box.checked = false;
             savedMsg.textContent = "";
             toast("Plan එක දැම්මා — වෙලාව දාලා සුරකින්න");
           });
@@ -956,6 +1080,18 @@
                 t.textContent = "  ·  " + fmtTime(s.arrival) + (s.departure ? " – " + fmtTime(s.departure) : "");
                 line.appendChild(t);
               }
+              if (s.km) {
+                var kms = document.createElement("span");
+                kms.className = "time";
+                kms.textContent = "  ·  දුර " + s.km + " km";
+                line.appendChild(kms);
+              }
+              if (s.deviation) {
+                var dvs = document.createElement("span");
+                dvs.className = "time";
+                dvs.textContent = "  ·  DEVIATION";
+                line.appendChild(dvs);
+              }
               summary.appendChild(line);
               if (daySent[day]) {
                 // Confirmed sent — no resend button, so a day can never be
@@ -1006,6 +1142,8 @@
           if (e.departure) parts.push("Departure: " + fmtTime(e.departure));
           if (e.place) parts.push("Place: " + e.place);
           if (e.work) parts.push("Work: " + e.work);
+          if (e.km) parts.push("KM: " + e.km);
+          if (e.deviation) parts.push("DEVIATION: ඔව්");
           return parts.join(" | ");
         }
 
@@ -1013,7 +1151,10 @@
           return (a.arrival || "") === (b.arrival || "") &&
                  (a.departure || "") === (b.departure || "") &&
                  (a.place || "") === (b.place || "") &&
-                 (a.work || "") === (b.work || "");
+                 (a.work || "") === (b.work || "") &&
+                 (a.km || "") === (b.km || "") &&
+                 !!a.deviation === !!b.deviation &&
+                 !!a.duty === !!b.duty;
         }
 
         function sortedFilledDays() {
@@ -1060,6 +1201,15 @@
               t.className = "rtime";
               t.textContent = fmtTime(e.arrival) + (e.departure ? " – " + fmtTime(e.departure) : "");
               main.appendChild(t);
+            }
+            if (e.km || e.deviation) {
+              var kd = document.createElement("div");
+              kd.className = "rtime";
+              var bits = [];
+              if (e.km) bits.push("දුර: " + e.km + " km");
+              if (e.deviation) bits.push("DEVIATION ✓");
+              kd.textContent = bits.join(" · ");
+              main.appendChild(kd);
             }
             if (IN_SYSCGAA[day] && sameEntry(e, PREFILLED[day])) {
               var tag = document.createElement("div");
