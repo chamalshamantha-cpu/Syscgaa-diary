@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="si">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SYSCGAA දිනපොත — නොවැම්බර් 2026 (Phone)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f6f8f5;
+        --surface: #ffffff;
+        --surface-2: #eef3ee;
+        --ink: #22302a;
+        --ink-soft: #5c6d64;
+        --line: #dde5dc;
+        --accent: #2e7d5b;
+        --accent-soft: #e3f0e7;
+        --accent-ink: #1f5c40;
+        --warn-bg: #fdf6e3;
+        --warn-ink: #7a5c14;
+        --danger: #b3402e;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141a17;
+          --surface: #1d2521;
+          --surface-2: #232d28;
+          --ink: #e6ede8;
+          --ink-soft: #a3b3a9;
+          --line: #33413a;
+          --accent: #4cb083;
+          --accent-soft: #22382c;
+          --accent-ink: #9fd8ba;
+          --warn-bg: #3a3218;
+          --warn-ink: #ecd28a;
+          --danger: #e07a63;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans Sinhala", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.55;
+        font-size: 16px;
+        display: flex; flex-direction: column;
+        height: 100vh; height: 100dvh;
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button, select, input[type="time"], input[type="text"], input[type="number"] { min-height: 44px; }
+      button { cursor: pointer; }
+
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 14px 96px; width: 100%; flex: 1; min-height: 0; overflow-y: auto; scroll-padding-bottom: 110px; }
+
+      header.top {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg);
+        padding: 10px 0 7px;
+      }
+      header.top h1 { font-size: 1.02rem; margin: 0 0 1px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+      header.top .sub { color: var(--ink-soft); font-size: 0.78rem; margin: 0 0 7px; line-height: 1.4; }
+      .progress-row { display: flex; align-items: center; gap: 8px; }
+      .progress-track { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+      .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; width: 0%; }
+      .progress-label { font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .progress-label strong { color: var(--ink); }
+
+      .day {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 10px;
+        overflow: hidden;
+        scroll-margin-top: 92px;
+      }
+      .day.filled { background: var(--accent-soft); border-color: transparent; }
+      .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+      .day-head {
+        width: 100%; display: flex; align-items: flex-start; gap: 12px;
+        background: none; border: none; text-align: left;
+        padding: 13px 14px; min-height: 56px;
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+      }
+      .chev {
+        flex: 0 0 auto; margin-left: auto; padding-top: 4px;
+        color: var(--ink-soft); font-size: 0.85rem; line-height: 1;
+        transition: transform .2s ease;
+      }
+      .day.open .chev { transform: rotate(180deg); }
+      .tag.today-tag { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .tag.today-tag { color: #10231a; } }
+      .date-badge {
+        flex: 0 0 auto; text-align: center; width: 46px;
+        padding-top: 1px;
+      }
+      .date-badge .dnum { font-size: 1.45rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .date-badge .dmon { font-size: 0.72rem; color: var(--ink-soft); }
+      .day-main { flex: 1; min-width: 0; }
+      .day-title { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tag {
+        font-size: 0.72rem; font-weight: 600; padding: 1px 8px; border-radius: 99px;
+        background: var(--surface-2); color: var(--ink-soft);
+      }
+      .day.filled .tag { background: rgba(255,255,255,.55); color: var(--accent-ink); }
+      @media (prefers-color-scheme: dark) { .day.filled .tag { background: rgba(0,0,0,.25); } }
+      .tag.holiday { background: #f6e7c8; color: #7a5c14; }
+      @media (prefers-color-scheme: dark) { .tag.holiday { background: #4a3f1c; color: #ecd28a; } }
+      .plan-line { font-size: 0.86rem; color: var(--ink-soft); margin-top: 2px; }
+      .actual-line { font-size: 0.9rem; margin-top: 3px; }
+      .actual-line .time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .empty-line { font-size: 0.88rem; color: var(--ink-soft); margin-top: 3px; }
+      .editor { display: none; border-top: 1px solid var(--line); padding: 14px; background: var(--surface); }
+      .day.open .editor { display: block; }
+      .plan-box {
+        background: var(--surface-2); border-radius: 10px; padding: 9px 12px;
+        font-size: 0.88rem; margin-bottom: 14px;
+      }
+      .plan-box .plabel { color: var(--ink-soft); font-size: 0.78rem; font-weight: 600; }
+      .field { margin-bottom: 12px; }
+      .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+      .field select, .field input[type="text"], .field input[type="number"] {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); padding: 8px 10px;
+      }
+      .field input[type="text"] { margin-top: 8px; }
+      .field input[type="number"] { font-variant-numeric: tabular-nums; }
+      .check-row { margin-bottom: 12px; }
+      .check-row label {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 0.92rem; font-weight: 600; min-height: 44px; cursor: pointer;
+      }
+      .check-row input[type="checkbox"] {
+        width: 22px; height: 22px; flex: 0 0 auto; margin: 0;
+        accent-color: var(--accent);
+      }
+      .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .time-row input[type="time"] {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); padding: 8px 10px; font-variant-numeric: tabular-nums;
+      }
+      .time-chip-row { margin-bottom: 10px; }
+      .time-chip {
+        display: inline-flex; align-items: center;
+        border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--accent-ink); border-radius: 999px;
+        padding: 4px 14px; font-size: 0.88rem; font-weight: 600;
+        min-height: 34px; font-variant-numeric: tabular-nums;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .time-chip:active { background: var(--accent-soft); }
+      /* Sticky within the open editor: on a small phone the editor is
+         taller than the screen, and Save used to sit below the fold,
+         hidden behind the bottom bar until scrolled to. The buttons
+         now stay pinned just above the bottom bar while the editor
+         is being filled. */
+      .actions {
+        display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+        position: sticky; bottom: 6px; z-index: 5;
+        background: var(--surface); padding: 8px 0 4px;
+        border-top: 1px solid var(--line);
+      }
+      .btn {
+        border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+        padding: 8px 14px; font-weight: 600; font-size: 0.92rem; min-height: 44px;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #10231a; } }
+      .btn.plan { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+      .btn.danger { color: var(--danger); }
+      .saved-msg { font-size: 0.85rem; color: var(--accent-ink); font-weight: 600; align-self: center; }
+
+      .review {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px; margin: 0 0 14px;
+        scroll-margin-top: 84px;
+      }
+      .review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .review-head h2 { font-size: 1.02rem; margin: 0; }
+      .review-head .btn { min-height: 38px; padding: 4px 12px; }
+      .review-sub { font-size: 0.86rem; color: var(--ink-soft); margin: 8px 0 0; }
+      .review-row {
+        display: flex; gap: 10px; align-items: flex-start;
+        padding: 10px 0; border-bottom: 1px solid var(--line);
+      }
+      .review-row:last-of-type { border-bottom: none; }
+      .review-date { flex: 0 0 auto; width: 76px; font-weight: 700; font-size: 0.9rem; }
+      .review-date span { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.78rem; }
+      .review-main { flex: 1; min-width: 0; font-size: 0.92rem; }
+      .review-main .rtime { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+      .review-row .btn { min-height: 38px; padding: 4px 10px; font-size: 0.85rem; flex: 0 0 auto; }
+      .review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .review-actions .btn { flex: 1 1 200px; }
+      .review-empty { font-size: 0.9rem; color: var(--ink-soft); padding: 8px 0 2px; }
+
+      .existing-box {
+        background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: 10px; padding: 9px 12px; font-size: 0.88rem; margin-bottom: 14px;
+      }
+      .existing-box strong { display: block; font-size: 0.8rem; margin-bottom: 2px; }
+      .confirm-row {
+        margin-top: 12px; background: var(--warn-bg); color: var(--warn-ink);
+        border-radius: 10px; padding: 10px 12px; font-size: 0.88rem;
+      }
+      .confirm-row .confirm-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+      .bottombar {
+        flex: 0 0 auto;
+        background: var(--surface); border-top: 1px solid var(--line);
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      }
+      .bottombar .inner { max-width: 640px; margin: 0 auto; display: flex; gap: 6px; }
+      .bottombar .btn { flex: 1; font-size: 0.95rem; line-height: 1.3; padding: 8px 4px; min-height: 44px; border-radius: 8px; }
+      .sent-line { font-size: 0.85rem; color: var(--accent-ink); font-weight: 600; margin-top: 6px; }
+      .resend-btn {
+        margin-top: 8px; background: none; border: 1px solid var(--line); color: var(--ink-soft);
+        border-radius: 8px; padding: 6px 12px; min-height: 38px; font-size: 0.85rem; font-weight: 600;
+      }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+        bottom: 64px; z-index: 40; background: var(--ink); color: var(--bg);
+        padding: 10px 18px; border-radius: 99px; font-size: 0.9rem; font-weight: 600;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>SYSCGAA දිනපොත</h1>
+        <p class="sub">නොවැම්බර් 2026 · වැලිවිටිය දිවිතුර</p>
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label"><strong id="filledCount">0</strong> / 30 පුරවලා<span id="sentLabel"></span></div>
+        </div>
+      </header>
+
+      <section class="review" id="reviewPanel" hidden>
+        <div class="review-head">
+          <h2>දාපු දවස් — ඔක්කොම එක තැනින්</h2>
+          <button type="button" class="btn" id="reviewCloseBtn">වහන්න</button>
+        </div>
+        <p class="review-sub">දාපු දවස් ඔක්කොම මෙතන තියෙනවා.</p>
+        <div id="reviewList"></div>
+        <div class="review-actions">
+          <button type="button" class="btn primary" id="downloadBtn">File එකක් Download කරන්න (backup)</button>
+        </div>
+      </section>
+
+      <main id="days"></main>
+    </div>
+
+    <div class="bottombar">
+      <div class="inner">
+        <button type="button" class="btn primary" id="reviewBtn">දාපු දවස් (<span id="reviewCount">0</span>)</button>
+        <button type="button" class="btn" id="copyEmptyBtn">ඉතිරි දවස්</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var WEEKDAYS = ["ඉරිදා", "සඳුදා", "අඟහරුවාදා", "බදාදා", "බ්‍රහස්පතින්දා", "සිකුරාදා", "සෙනසුරාදා"];
+        // 2026-11-01 is a Sunday.
+        // ප්‍රා.ලේ කාර්යාල — correct rakaransaya: ප + virama + ZWJ + ර + ා
+        var OFFICE_PLACE = "\u0DB4\u0DCA\u200D\u0DBB\u0DCF.\u0DBD\u0DDA \u0D9A\u0DCF\u0DBB\u0DCA\u0DBA\u0DCF\u0DBD";
+        var OFFICE_WORK = "කාර්යාල රාජකාරි";
+        var WEEKEND = "සති අන්ත නිවාඩු";
+        var GOV_HOLIDAY = "රජයේ නිවාඩු";
+        var MIN_FAC = "අවම පහසුකම් පරික්ෂාව";
+        var SELF_EMP = "ස්වයං රැකියා පරික්ෂාව";
+        var ELDERS = "වැඩිහිටි සමිති පරික්ෂාව";
+
+        // Plan (ඉදිරි වැඩසටහන) for each day: [place, work]
+        var PLAN = {
+          1: [WEEKEND, WEEKEND],
+          2: [OFFICE_PLACE, OFFICE_WORK],
+          3: ["නුගේතොට", MIN_FAC],
+          4: [OFFICE_PLACE, OFFICE_WORK],
+          5: ["පොල්ගහවිල", SELF_EMP],
+          6: ["ගලහේන්කන්ද", ELDERS],
+          7: [WEEKEND, WEEKEND],
+          8: [GOV_HOLIDAY, GOV_HOLIDAY],
+          9: [OFFICE_PLACE, OFFICE_WORK],
+          10: ["අගලිය", MIN_FAC],
+          11: [OFFICE_PLACE, OFFICE_WORK],
+          12: ["දිවිතුර", SELF_EMP],
+          13: ["දිවිතුර නැගෙනහිර", ELDERS],
+          14: [WEEKEND, WEEKEND],
+          15: [WEEKEND, WEEKEND],
+          16: [OFFICE_PLACE, OFFICE_WORK],
+          17: ["මද්දේවිල", MIN_FAC],
+          18: [OFFICE_PLACE, OFFICE_WORK],
+          19: ["මිරිස්වත්ත", SELF_EMP],
+          20: ["දිවිතුර දකුණ", ELDERS],
+          21: [WEEKEND, WEEKEND],
+          22: [WEEKEND, WEEKEND],
+          23: [OFFICE_PLACE, OFFICE_WORK],
+          24: [GOV_HOLIDAY, GOV_HOLIDAY],
+          25: [OFFICE_PLACE, OFFICE_WORK],
+          26: ["හාමිංගල", SELF_EMP],
+          27: ["පරණ ජනපදය", ELDERS],
+          28: [WEEKEND, WEEKEND],
+          29: [WEEKEND, WEEKEND],
+          30: [OFFICE_PLACE, OFFICE_WORK]
+        };
+
+        // Days already collected: Nov 1, 2, 4, 9 are already entered in
+        // SYSCGAA. Nov 15, 21, 22, 23, 24, 25, 26 reached Muse via the
+        // Google Form auto-send and are baked in here so they show
+        // pre-filled and confirmed even offline. (Nov 22 verified in
+        // the responses Sheet's published CSV on 2026-11-25: weekend
+        // holiday, no times. Nov 24 verified in the same CSV on
+        // 2026-11-25: Il Poya government holiday, no times. Nov 26:
+        // Hamingala field visit 8:25 AM–12:39 PM, elders-society
+        // inspection — differs from the plan's self-employment
+        // inspection, so DEVIATION is ticked; KM 15.) Days
+        // saved on this phone are also kept in localStorage and
+        // overlaid on top of these — see the persistence block below.
+        // Nov 20 has NOT been received yet, so it stays empty.
+        var PREFILLED = {
+          1: { arrival: "", departure: "", place: WEEKEND, work: "--" },
+          2: { arrival: "08:28", departure: "16:20", place: OFFICE_PLACE, work: OFFICE_WORK },
+          4: { arrival: "08:28", departure: "16:20", place: OFFICE_PLACE, work: OFFICE_WORK },
+          9: { arrival: "08:28", departure: "16:20", place: OFFICE_PLACE, work: OFFICE_WORK },
+          15: { arrival: "", departure: "", place: WEEKEND, work: WEEKEND },
+          21: { arrival: "", departure: "", place: WEEKEND, work: WEEKEND },
+          22: { arrival: "", departure: "", place: WEEKEND, work: WEEKEND },
+          23: { arrival: "08:45", departure: "16:35", place: OFFICE_PLACE, work: OFFICE_WORK },
+          24: { arrival: "", departure: "", place: GOV_HOLIDAY, work: GOV_HOLIDAY },
+          25: { arrival: "09:02", departure: "13:35", place: OFFICE_PLACE, work: "කාර්යාල රාජකාරි (වරුව නිවාඩු)" },
+          26: { arrival: "08:25", departure: "12:39", place: "හාමිංගල", work: ELDERS, km: "15", deviation: true }
+        };
+        // Subset of PREFILLED that is already inside SYSCGAA itself (the
+        // rest, e.g. Nov 21, reached Muse via the form but is not in
+        // SYSCGAA yet — Muse enters it at month end).
+        var IN_SYSCGAA = { 1: true, 2: true, 4: true, 9: true };
+
+        var GN_DIVISIONS = [
+          "අගලිය", "අම්පේගම", "දිවිතුර", "දිවිතුර නැගෙනහිර", "දිවිතුර දකුණ",
+          "ඇත්කඳුර", "ගලහේන්කන්ද", "හාමිංගල", "කුට්ටියාවත්ත", "මද්දේවිල",
+          "මිරිස්වත්ත", "නාඹරඅත්ත", "නුගේතොට", "පරණ ජනපදය", "පාත වැලිවිටිය",
+          "පාත වැලිවිටිය උතුර", "පොල්ගහවිල", "තනබද්දේගම", "වඩුවැලිවිටිය දකුණ", "වඩුවැලිවිටිය උතුර"
+        ];
+        // Round-trip KM from the office to each GN division (whole km,
+        // minimum 15). Keyed by the Sinhala division name used in the
+        // place dropdown: Agaliya 15, Ampegama 20, Divithura 15,
+        // Divithura East 15, Divithura South 15, Athkadura 16,
+        // Galaheankanda 20, Hamingala 15, Kuttiyawaththa 15,
+        // Maddevila 15, Miriswaththa 15, Nambara-atta 15, Nugethota 15,
+        // Old Colony 15, Patha Welivitiya 15, Patha Welivitiya North 21,
+        // Polgahavila 15, Thanabaddegama 15, Waduwalivitiya South 20,
+        // Waduwelivitiya North 21.
+        var GN_KM = {
+          "අගලිය": 15, "අම්පේගම": 20, "දිවිතුර": 15, "දිවිතුර නැගෙනහිර": 15,
+          "දිවිතුර දකුණ": 15, "ඇත්කඳුර": 16, "ගලහේන්කන්ද": 20, "හාමිංගල": 15,
+          "කුට්ටියාවත්ත": 15, "මද්දේවිල": 15, "මිරිස්වත්ත": 15, "නාඹරඅත්ත": 15,
+          "නුගේතොට": 15, "පරණ ජනපදය": 15, "පාත වැලිවිටිය": 15,
+          "පාත වැලිවිටිය උතුර": 21, "පොල්ගහවිල": 15, "තනබද්දේගම": 15,
+          "වඩුවැලිවිටිය දකුණ": 20, "වඩුවැලිවිටිය උතුර": 21
+        };
+        var PLACE_OPTIONS = [OFFICE_PLACE, WEEKEND, GOV_HOLIDAY].concat(GN_DIVISIONS);
+        var WORK_OPTIONS = [OFFICE_WORK, MIN_FAC, SELF_EMP, ELDERS, WEEKEND, GOV_HOLIDAY, "--"];
+        var CUSTOM = "__custom__";
+
+        var state = {}; // day -> {arrival, departure, place, work}
+        Object.keys(PREFILLED).forEach(function (k) { state[k] = Object.assign({}, PREFILLED[k]); });
+
+        // day -> true once the day's current saved values have been sent to the
+        // Google Form (which is how they reach Muse). Prefilled days are
+        // already in SYSCGAA, so they count as sent.
+        var daySent = {};
+        Object.keys(PREFILLED).forEach(function (k) { daySent[k] = true; });
+
+        // ---- On-phone memory: days saved on this phone are kept in
+        // localStorage so they survive closing and reopening the page.
+        // Every access is wrapped in try/catch — when storage is
+        // unavailable the page simply behaves as before, in memory only.
+        var LS_KEY = "syscgaa-nov-2026-days";
+        function lsLoad() {
+          try {
+            var raw = window.localStorage.getItem(LS_KEY);
+            if (!raw) return null;
+            var obj = JSON.parse(raw);
+            return (obj && typeof obj === "object") ? obj : null;
+          } catch (err) { return null; }
+        }
+        function lsSaveDay(day) {
+          try {
+            var obj = lsLoad() || {};
+            var s = state[day];
+            if (!s) { delete obj[day]; }
+            else {
+              obj[day] = {
+                arrival: s.arrival || "", departure: s.departure || "",
+                place: s.place || "", work: s.work || "",
+                km: s.km || "", deviation: !!s.deviation, duty: !!s.duty,
+                sent: !!daySent[day]
+              };
+            }
+            window.localStorage.setItem(LS_KEY, JSON.stringify(obj));
+          } catch (err) { /* storage unavailable — in-memory only */ }
+        }
+        function lsRemoveDay(day) {
+          try {
+            var obj = lsLoad();
+            if (obj && obj[day]) {
+              delete obj[day];
+              window.localStorage.setItem(LS_KEY, JSON.stringify(obj));
+            }
+          } catch (err) { /* storage unavailable — nothing to remove */ }
+        }
+
+        // Overlay the phone's saved days on top of the baked-in ones:
+        // localStorage wins for any day it contains, and the stored
+        // sent flag decides whether the day shows as confirmed or
+        // offers the retry button.
+        (function overlayStoredDays() {
+          var saved = lsLoad();
+          if (!saved) return;
+          Object.keys(saved).forEach(function (k) {
+            var d = parseInt(k, 10);
+            if (!(d >= 1 && d <= 30)) return;
+            var e = saved[k];
+            if (!e || typeof e !== "object") return;
+            state[k] = {
+              arrival: e.arrival || "", departure: e.departure || "",
+              place: e.place || "", work: e.work || "",
+              km: e.km || "", deviation: !!e.deviation, duty: !!e.duty
+            };
+            daySent[k] = !!e.sent;
+          });
+        })();
+
+        // ---- Auto-send: each save POSTs the day to Sham's SYSCGAA Google Form.
+        // Entry IDs read from the live form (verified 2026-11-21: a test POST
+        // landed as a form response with the right date, times, place, work).
+        var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdMbpvfQBV-wpA1rM-D7I-YZCIAICllD5VZuBG0Ff5WrSrokw/formResponse";
+        var F_DATE = "entry.1534752187";      // date question: _year/_month/_day
+        var F_ARRIVAL = "entry.482242289";    // time question: _hour/_minute (24h)
+        var F_DEPARTURE = "entry.398761726";  // time question: _hour/_minute (24h)
+        var F_PLACE = "entry.1089564560";
+        var F_WORK = "entry.1594076678";
+        var F_KM = "entry.1555397228";        // දුර (KM) — sent only when filled
+        var F_DEV = "entry.212826955";        // DEVIATION — "ඔව්" sent only when ticked
+
+        // day -> true while a send for that day is waiting on confirmation.
+        var daySending = {};
+
+        function formParams(day, e) {
+          var p = new URLSearchParams();
+          p.set(F_DATE + "_year", "2026");
+          p.set(F_DATE + "_month", "11");
+          p.set(F_DATE + "_day", String(day));
+          if (e.arrival) {
+            var ap = e.arrival.split(":");
+            p.set(F_ARRIVAL + "_hour", String(parseInt(ap[0], 10)));
+            p.set(F_ARRIVAL + "_minute", ap[1]);
+          }
+          if (e.departure) {
+            var dp = e.departure.split(":");
+            p.set(F_DEPARTURE + "_hour", String(parseInt(dp[0], 10)));
+            p.set(F_DEPARTURE + "_minute", dp[1]);
+          }
+          p.set(F_PLACE, e.place || "");
+          p.set(F_WORK, e.work || "");
+          if (e.km) p.set(F_KM, String(e.km));
+          if (e.deviation) p.set(F_DEV, "ඔව්");
+          return p;
+        }
+
+        var gfFrame = null;
+        var gfWarm = false; // first iframe load is just the blank document
+        var pendingSends = []; // FIFO of callbacks waiting for a confirmation load
+        function ensureGfFrame() {
+          if (!gfFrame) {
+            gfFrame = document.createElement("iframe");
+            gfFrame.name = "gf-sink";
+            gfFrame.style.display = "none";
+            gfFrame.setAttribute("aria-hidden", "true");
+            gfFrame.addEventListener("load", function () {
+              if (!gfWarm) { gfWarm = true; return; }
+              var cb = pendingSends.shift();
+              if (cb) cb(true);
+            });
+            document.body.appendChild(gfFrame);
+          }
+        }
+
+        // Fallback for browsers without fetch: hidden form + hidden iframe.
+        function sendViaIframe(day, e, finish) {
+          try {
+            ensureGfFrame();
+            var form = document.createElement("form");
+            form.method = "POST";
+            form.action = FORM_URL;
+            form.target = "gf-sink";
+            form.style.display = "none";
+            formParams(day, e).forEach(function (value, name) {
+              var i = document.createElement("input");
+              i.type = "hidden"; i.name = name; i.value = value;
+              form.appendChild(i);
+            });
+            document.body.appendChild(form);
+            pendingSends.push(finish);
+            form.submit();
+            setTimeout(function () {
+              if (form.parentNode) form.parentNode.removeChild(form);
+            }, 1500);
+          } catch (err) {
+            finish(false);
+          }
+        }
+
+        // POST one day into the form (no navigation, no new tab). Primary
+        // path is fetch with mode "no-cors": the promise resolves only when
+        // Google actually returns a response, and rejects when the request
+        // never arrives (e.g. no signal) — so onDone(true) is a real
+        // delivery signal, never a handoff guess. A 20s timeout also
+        // resolves as not-confirmed, leaving the day retryable.
+        function sendDayToForm(day, e, onDone) {
+          var settled = false;
+          var timer = setTimeout(function () { finish(false); }, 20000);
+          function finish(ok) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            var idx = pendingSends.indexOf(finish);
+            if (idx >= 0) pendingSends.splice(idx, 1);
+            if (onDone) onDone(ok);
+          }
+          if (window.fetch) {
+            try {
+              fetch(FORM_URL, {
+                method: "POST",
+                mode: "no-cors",
+                keepalive: true,
+                headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+                body: formParams(day, e).toString()
+              }).then(function () { finish(true); }, function () { finish(false); });
+            } catch (err) {
+              sendViaIframe(day, e, finish);
+            }
+          } else {
+            sendViaIframe(day, e, finish);
+          }
+        }
+
+        // Today's day number within November 2026 (clamped to 1–30 outside the month)
+        var _now = new Date();
+        var _novStart = new Date(2026, 10, 1);
+        var _novEnd = new Date(2026, 10, 30, 23, 59, 59);
+        var todayDay;
+        if (_now < _novStart) todayDay = 1;
+        else if (_now > _novEnd) todayDay = 30;
+        else todayDay = _now.getDate();
+
+        var scroller = document.querySelector(".wrap");
+        var daysEl = document.getElementById("days");
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+        var currentFilter = "all"; // kept for internal show-all helper; filter UI removed
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+        }
+
+        function fmtTime(t) {
+          if (!t) return "";
+          var parts = t.split(":");
+          var h = parseInt(parts[0], 10), m = parts[1];
+          var ampm = h >= 12 ? "PM" : "AM";
+          var h12 = h % 12; if (h12 === 0) h12 = 12;
+          return h12 + ":" + m + " " + ampm;
+        }
+
+        function isHolidayPlan(day) {
+          var p = PLAN[day];
+          return p && (p[0] === WEEKEND || p[0] === GOV_HOLIDAY);
+        }
+
+        function buildOptions(select, options, current) {
+          select.innerHTML = "";
+          var blank = document.createElement("option");
+          blank.value = ""; blank.textContent = "— තෝරන්න —";
+          select.appendChild(blank);
+          options.forEach(function (o) {
+            var opt = document.createElement("option");
+            opt.value = o; opt.textContent = o;
+            select.appendChild(opt);
+          });
+          var cust = document.createElement("option");
+          cust.value = CUSTOM; cust.textContent = "වෙනත් (type කරන්න)";
+          select.appendChild(cust);
+          if (current) {
+            if (options.indexOf(current) >= 0) select.value = current;
+            else select.value = CUSTOM;
+          }
+        }
+
+        function makeDay(day) {
+          var weekday = WEEKDAYS[(day - 1) % 7]; // day 1 = Sunday (index 0)
+          var plan = PLAN[day];
+          var card = document.createElement("section");
+          card.className = "day" + (day === todayDay ? " today" : "");
+          card.dataset.day = day;
+          card.id = "day-" + day;
+
+          var head = document.createElement("button");
+          head.type = "button";
+          head.className = "day-head";
+          head.setAttribute("aria-expanded", "false");
+
+          var badge = document.createElement("div");
+          badge.className = "date-badge";
+          badge.innerHTML = '<div class="dnum"></div><div class="dmon">නොවැ</div>';
+          badge.querySelector(".dnum").textContent = day;
+
+          var main = document.createElement("div");
+          main.className = "day-main";
+          var title = document.createElement("div");
+          title.className = "day-title";
+          var wname = document.createElement("span");
+          wname.textContent = weekday;
+          title.appendChild(wname);
+          if (isHolidayPlan(day)) {
+            var tag = document.createElement("span");
+            tag.className = "tag holiday";
+            tag.textContent = plan[0];
+            title.appendChild(tag);
+          }
+          var doneTag = document.createElement("span");
+          doneTag.className = "tag done-tag";
+          doneTag.textContent = "පුරවලා";
+          doneTag.style.display = "none";
+          title.appendChild(doneTag);
+          if (day === todayDay) {
+            var todayTag = document.createElement("span");
+            todayTag.className = "tag today-tag";
+            todayTag.textContent = "අද";
+            title.appendChild(todayTag);
+          }
+          main.appendChild(title);
+
+          var planLine = document.createElement("div");
+          planLine.className = "plan-line";
+          planLine.textContent = "Plan: " + plan[0] + (plan[1] && plan[1] !== plan[0] ? " · " + plan[1] : "");
+          main.appendChild(planLine);
+
+          var summary = document.createElement("div");
+          summary.className = "summary";
+          main.appendChild(summary);
+
+          var chev = document.createElement("span");
+          chev.className = "chev";
+          chev.setAttribute("aria-hidden", "true");
+          chev.textContent = "▾";
+          head.appendChild(badge);
+          head.appendChild(main);
+          head.appendChild(chev);
+          card.appendChild(head);
+
+          function setOpen(open) {
+            card.classList.toggle("open", open);
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+          }
+          card._setOpen = setOpen;
+          head.addEventListener("click", function () {
+            setOpen(!card.classList.contains("open"));
+          });
+
+          // ---- Editor ----
+          var editor = document.createElement("div");
+          editor.className = "editor";
+
+          var planBox = document.createElement("div");
+          planBox.className = "plan-box";
+          planBox.innerHTML = '<div class="plabel">ඉදිරි වැඩසටහන (Plan)</div>';
+          var planText = document.createElement("div");
+          planText.textContent = plan[0] + " · " + plan[1];
+          planBox.appendChild(planText);
+          editor.appendChild(planBox);
+
+          var existingBox = document.createElement("div");
+          existingBox.className = "existing-box";
+          existingBox.style.display = "none";
+          editor.appendChild(existingBox);
+
+          var timeRow = document.createElement("div");
+          timeRow.className = "time-row";
+          function timeField(labelText) {
+            var f = document.createElement("div");
+            f.className = "field";
+            var l = document.createElement("label");
+            l.textContent = labelText;
+            var i = document.createElement("input");
+            i.type = "time";
+            f.appendChild(l); f.appendChild(i);
+            return { wrap: f, input: i };
+          }
+          var arr = timeField("ආගමනය (Arrival)");
+          var dep = timeField("නික්මීම (Departure)");
+          timeRow.appendChild(arr.wrap);
+          timeRow.appendChild(dep.wrap);
+          // Office days only: small time-suggestion chip. Fills ONLY on tap.
+          var isOfficeDay = plan[0] === OFFICE_PLACE && plan[1] === OFFICE_WORK;
+          if (isOfficeDay) {
+            var chipRow = document.createElement("div");
+            chipRow.className = "time-chip-row";
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "time-chip";
+            chip.textContent = "8:28 – 4:20";
+            chip.addEventListener("click", function () {
+              arr.input.value = "08:28";
+              dep.input.value = "16:20";
+              savedMsg.textContent = "";
+            });
+            chipRow.appendChild(chip);
+            editor.appendChild(chipRow);
+          }
+          editor.appendChild(timeRow);
+
+          function selectField(labelText, options) {
+            var f = document.createElement("div");
+            f.className = "field";
+            var l = document.createElement("label");
+            l.textContent = labelText;
+            var s = document.createElement("select");
+            buildOptions(s, options, "");
+            var custom = document.createElement("input");
+            custom.type = "text";
+            custom.placeholder = "මෙතන type කරන්න";
+            custom.style.display = "none";
+            s.addEventListener("change", function () {
+              custom.style.display = s.value === CUSTOM ? "" : "none";
+              if (s.value === CUSTOM) custom.focus();
+            });
+            f.appendChild(l); f.appendChild(s); f.appendChild(custom);
+            return { wrap: f, select: s, custom: custom };
+          }
+          var placeF = selectField("ගිය ස්ථානය (Actual Place)", PLACE_OPTIONS);
+          var workF = selectField("කළ වැඩය (Actual Work)", WORK_OPTIONS);
+          editor.appendChild(placeF.wrap);
+          editor.appendChild(workF.wrap);
+
+          function fieldValue(f, options) {
+            if (f.select.value === CUSTOM) return f.custom.value.trim();
+            return f.select.value;
+          }
+          function setField(f, options, value) {
+            if (!value) { f.select.value = ""; f.custom.style.display = "none"; f.custom.value = ""; return; }
+            if (options.indexOf(value) >= 0) {
+              f.select.value = value; f.custom.style.display = "none"; f.custom.value = "";
+            } else {
+              f.select.value = CUSTOM; f.custom.style.display = ""; f.custom.value = value;
+            }
+          }
+
+          // ---- Duty leave (රාජකාරි නිවාඩු), KM and DEVIATION ----
+          function checkRow(text) {
+            var wrap = document.createElement("div");
+            wrap.className = "check-row";
+            var lab = document.createElement("label");
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            var sp = document.createElement("span");
+            sp.textContent = text;
+            lab.appendChild(cb); lab.appendChild(sp);
+            wrap.appendChild(lab);
+            return { wrap: wrap, box: cb };
+          }
+          var dutyF = checkRow("රාජකාරි නිවාඩු");
+          editor.insertBefore(dutyF.wrap, placeF.wrap);
+
+          var kmField = document.createElement("div");
+          kmField.className = "field";
+          var kmLabel = document.createElement("label");
+          kmLabel.textContent = "දුර (KM)";
+          var kmInput = document.createElement("input");
+          kmInput.type = "number";
+          kmInput.min = "0";
+          kmInput.step = "1";
+          kmInput.inputMode = "numeric";
+          kmInput.placeholder = "km";
+          kmField.appendChild(kmLabel);
+          kmField.appendChild(kmInput);
+          editor.appendChild(kmField);
+
+          var devF = checkRow("DEVIATION — plan එක වෙනස් වුණා");
+          editor.appendChild(devF.wrap);
+
+          // Auto KM + auto DEVIATION whenever place/work changes: a GN
+          // division fills its table distance, office/weekend/holiday
+          // clears KM, and any place or work that differs from the plan
+          // ticks DEVIATION. All three stay hand-editable afterwards.
+          function refreshAuto() {
+            var place = fieldValue(placeF, PLACE_OPTIONS);
+            var work = fieldValue(workF, WORK_OPTIONS);
+            if (Object.prototype.hasOwnProperty.call(GN_KM, place)) {
+              kmInput.value = GN_KM[place];
+            } else if (place === OFFICE_PLACE || place === WEEKEND || place === GOV_HOLIDAY) {
+              kmInput.value = "";
+            }
+            devF.box.checked = (place !== plan[0] || work !== plan[1]);
+          }
+          placeF.select.addEventListener("change", refreshAuto);
+          placeF.custom.addEventListener("input", refreshAuto);
+          workF.select.addEventListener("change", refreshAuto);
+          workF.custom.addEventListener("input", refreshAuto);
+
+          dutyF.box.addEventListener("change", function () {
+            if (dutyF.box.checked) {
+              // Place and work become free text (head office, district
+              // secretariat, training venue…); KM is measured from home,
+              // so it starts blank; the plan differs, so DEVIATION ticks.
+              placeF.select.value = CUSTOM; placeF.custom.style.display = "";
+              workF.select.value = CUSTOM; workF.custom.style.display = "";
+              kmInput.value = "";
+              devF.box.checked = true;
+              placeF.custom.focus();
+            } else {
+              setField(placeF, PLACE_OPTIONS, "");
+              setField(workF, WORK_OPTIONS, "");
+              kmInput.value = "";
+              devF.box.checked = false;
+            }
+            savedMsg.textContent = "";
+          });
+
+          var actions = document.createElement("div");
+          actions.className = "actions";
+          var planBtn = document.createElement("button");
+          planBtn.type = "button"; planBtn.className = "btn plan"; planBtn.textContent = "Plan එකමයි";
+          var saveBtn = document.createElement("button");
+          saveBtn.type = "button"; saveBtn.className = "btn primary"; saveBtn.textContent = "සුරකින්න";
+          var clearBtn = document.createElement("button");
+          clearBtn.type = "button"; clearBtn.className = "btn danger"; clearBtn.textContent = "මකන්න";
+          var savedMsg = document.createElement("span");
+          savedMsg.className = "saved-msg";
+          actions.appendChild(planBtn);
+          actions.appendChild(saveBtn);
+          actions.appendChild(clearBtn);
+          actions.appendChild(savedMsg);
+          editor.appendChild(actions);
+
+          var confirmRow = document.createElement("div");
+          confirmRow.className = "confirm-row";
+          confirmRow.style.display = "none";
+          var confirmText = document.createElement("div");
+          var confirmBtns = document.createElement("div");
+          confirmBtns.className = "confirm-btns";
+          var confirmYes = document.createElement("button");
+          confirmYes.type = "button"; confirmYes.className = "btn primary"; confirmYes.textContent = "ඔව්, අලුත් එක දාන්න";
+          var confirmNo = document.createElement("button");
+          confirmNo.type = "button"; confirmNo.className = "btn"; confirmNo.textContent = "එපා, පරණ එක තියන්න";
+          confirmBtns.appendChild(confirmYes);
+          confirmBtns.appendChild(confirmNo);
+          confirmRow.appendChild(confirmText);
+          confirmRow.appendChild(confirmBtns);
+          editor.appendChild(confirmRow);
+          card.appendChild(editor);
+
+          var pendingEntry = null;
+
+          function entrySummary(e) {
+            var txt = (e.place || "") + (e.work && e.work !== e.place ? " · " + e.work : "");
+            if (e.arrival || e.departure) txt += " · " + fmtTime(e.arrival) + (e.departure ? " – " + fmtTime(e.departure) : "");
+            if (e.km) txt += " · දුර " + e.km + " km";
+            if (e.deviation) txt += " · DEVIATION";
+            return txt;
+          }
+
+          function showExisting() {
+            var s = state[day];
+            if (s) {
+              existingBox.innerHTML = "";
+              var h = document.createElement("strong");
+              h.textContent = "මේ දවසට කලින් දාලා තියෙනවා:";
+              var v = document.createElement("div");
+              v.textContent = entrySummary(s);
+              existingBox.appendChild(h);
+              existingBox.appendChild(v);
+              existingBox.style.display = "";
+            } else {
+              existingBox.style.display = "none";
+            }
+          }
+
+          function loadIntoEditor() {
+            var s = state[day];
+            arr.input.value = s ? (s.arrival || "") : "";
+            dep.input.value = s ? (s.departure || "") : "";
+            setField(placeF, PLACE_OPTIONS, s ? s.place : "");
+            setField(workF, WORK_OPTIONS, s ? s.work : "");
+            kmInput.value = s ? (s.km || "") : "";
+            devF.box.checked = s ? !!s.deviation : false;
+            dutyF.box.checked = s ? !!s.duty : false;
+            if (s && s.duty) {
+              // Duty-leave days keep place/work as free-text fields.
+              placeF.select.value = CUSTOM; placeF.custom.style.display = "";
+              workF.select.value = CUSTOM; workF.custom.style.display = "";
+            }
+            savedMsg.textContent = "";
+            pendingEntry = null;
+            confirmRow.style.display = "none";
+            showExisting();
+          }
+
+          function readEditor() {
+            return {
+              arrival: arr.input.value,
+              departure: dep.input.value,
+              place: fieldValue(placeF, PLACE_OPTIONS),
+              work: fieldValue(workF, WORK_OPTIONS),
+              km: kmInput.value.trim(),
+              deviation: devF.box.checked,
+              duty: dutyF.box.checked
+            };
+          }
+
+          function isEmpty(e) { return !e.place && !e.work && !e.arrival && !e.departure && !e.km; }
+
+          planBtn.addEventListener("click", function () {
+            dutyF.box.checked = false;
+            setField(placeF, PLACE_OPTIONS, plan[0]);
+            setField(workF, WORK_OPTIONS, plan[1]);
+            kmInput.value = Object.prototype.hasOwnProperty.call(GN_KM, plan[0]) ? GN_KM[plan[0]] : "";
+            devF.box.checked = false;
+            savedMsg.textContent = "";
+            toast("Plan එක දැම්මා — වෙලාව දාලා සුරකින්න");
+          });
+
+          function doSave(e) {
+            state[day] = e;
+            daySent[day] = false; // flips to true once the send below fires
+            lsSaveDay(day); // remember on the phone now, sent=false until confirmed
+            pendingEntry = null;
+            confirmRow.style.display = "none";
+            savedMsg.textContent = "✓ සුරකින ලදී";
+            showExisting();
+            renderSummary();
+            updateProgress();
+            applyFilter();
+            renderReview();
+          }
+
+          // Send the day's values and update the UI only when Google's
+          // confirmation page comes back (or report that it did not).
+          function sendEntry(e, msgs) {
+            daySending[day] = true;
+            renderSummary();
+            sendDayToForm(day, e, function (ok) {
+              delete daySending[day];
+              if (ok) {
+                daySent[day] = true;
+                lsSaveDay(day); // now stored on the phone as sent=true
+                if (msgs.okMsg) savedMsg.textContent = msgs.okMsg;
+                toast(msgs.okToast);
+              } else {
+                if (msgs.failMsg) savedMsg.textContent = msgs.failMsg;
+                toast(msgs.failToast);
+              }
+              renderSummary();
+              updateProgress();
+            });
+          }
+
+          // One tap: save the day and send it to Muse automatically (via
+          // the Google Form). No copy, no paste — and NO file download:
+          // saving must never download anything to the phone. The backup
+          // file is only downloaded when Sham taps the Download button in
+          // the review panel himself.
+          function saveAndSend(e) {
+            doSave(e);
+            savedMsg.textContent = "Muse ට යවනවා…";
+            sendEntry(e, {
+              okMsg: "✓ සුරකිලා Muse ට ගියා",
+              okToast: "✓ සුරකිලා Muse ට ගියා",
+              failMsg: "සුරකින ලදී — යැවීම තහවුරු වුණේ නැහැ",
+              failToast: "සුරකින ලදී — යැවීම තහවුරු කරන්න බැරි වුණා"
+            });
+          }
+
+          saveBtn.addEventListener("click", function () {
+            var e = readEditor();
+            if (isEmpty(e)) { toast("මුලින් මොනවා හරි පුරවන්න"); return; }
+            var old = state[day];
+            if (old && sameEntry(old, e)) {
+              if (daySent[day]) {
+                toast("ඒකම තමයි දාලා තියෙන්නේ — වෙනසක් නැහැ");
+              } else if (!daySending[day]) {
+                // Same values, but the earlier send was never confirmed — send now.
+                sendEntry(e, {
+                  okMsg: "✓ Muse ට ගියා",
+                  okToast: "✓ Muse ට ගියා",
+                  failMsg: "යැවීම තහවුරු වුණේ නැහැ",
+                  failToast: "යැවීම තහවුරු කරන්න බැරි වුණා — ආයෙ ඔබන්න"
+                });
+              }
+              return;
+            }
+            if (old) {
+              // Same day entered again with different values: show both, ask first.
+              pendingEntry = e;
+              confirmText.innerHTML = "";
+              var l1 = document.createElement("div");
+              l1.textContent = "මේ දවසට කලින් දාලා තියෙන්නේ: " + entrySummary(old);
+              var l2 = document.createElement("div");
+              l2.textContent = "දැන් දාන්න යන්නේ: " + entrySummary(e);
+              var l3 = document.createElement("div");
+              l3.textContent = "පරණ එක වෙනුවට අලුත් එක දාන්නද?";
+              confirmText.appendChild(l1);
+              confirmText.appendChild(l2);
+              confirmText.appendChild(l3);
+              confirmRow.style.display = "";
+              confirmRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              return;
+            }
+            saveAndSend(e);
+          });
+
+          confirmYes.addEventListener("click", function () {
+            if (pendingEntry) { saveAndSend(pendingEntry); toast("වෙනස් කළා — අලුත් එක දැම්මා"); }
+          });
+
+          confirmNo.addEventListener("click", function () {
+            pendingEntry = null;
+            confirmRow.style.display = "none";
+            loadIntoEditor();
+            toast("පරණ එක එහෙමම තිබ්බා");
+          });
+
+          clearBtn.addEventListener("click", function () {
+            delete state[day];
+            delete daySent[day];
+            delete daySending[day];
+            lsRemoveDay(day);
+            loadIntoEditor();
+            renderSummary();
+            updateProgress();
+            applyFilter();
+            renderReview();
+            toast("මැකුවා");
+          });
+
+          // Form starts collapsed — tap the day header to open it (like before).
+          loadIntoEditor();
+
+          function renderSummary() {
+            var s = state[day];
+            card.classList.toggle("filled", !!s);
+            doneTag.style.display = s ? "" : "none";
+            summary.innerHTML = "";
+            if (s) {
+              var line = document.createElement("div");
+              line.className = "actual-line";
+              var txt = (s.place || "") + (s.work && s.work !== s.place ? " · " + s.work : "");
+              line.appendChild(document.createTextNode(txt));
+              if (s.arrival || s.departure) {
+                var t = document.createElement("span");
+                t.className = "time";
+                t.textContent = "  ·  " + fmtTime(s.arrival) + (s.departure ? " – " + fmtTime(s.departure) : "");
+                line.appendChild(t);
+              }
+              if (s.km) {
+                var kms = document.createElement("span");
+                kms.className = "time";
+                kms.textContent = "  ·  දුර " + s.km + " km";
+                line.appendChild(kms);
+              }
+              if (s.deviation) {
+                var dvs = document.createElement("span");
+                dvs.className = "time";
+                dvs.textContent = "  ·  DEVIATION";
+                line.appendChild(dvs);
+              }
+              summary.appendChild(line);
+              if (daySent[day]) {
+                // Confirmed sent — no resend button, so a day can never be
+                // sent twice by accident. Prefilled days are already in
+                // SYSCGAA and are labelled as such.
+                var sentLine = document.createElement("div");
+                sentLine.className = "sent-line";
+                sentLine.textContent = (IN_SYSCGAA[day] && sameEntry(s, PREFILLED[day]))
+                  ? "SYSCGAA එකේ දැනටමත් තියෙනවා"
+                  : "✓ Muse ට ගිහින් තියෙනවා";
+                summary.appendChild(sentLine);
+              } else if (daySending[day]) {
+                var sendingLine = document.createElement("div");
+                sendingLine.className = "sent-line";
+                sendingLine.textContent = "Muse ට යවනවා…";
+                summary.appendChild(sendingLine);
+              } else {
+                // Saved but the send was not confirmed — offer one retry.
+                var sendBtn = document.createElement("button");
+                sendBtn.type = "button";
+                sendBtn.className = "resend-btn";
+                sendBtn.textContent = "Muse ට යවන්න";
+                sendBtn.addEventListener("click", function (ev) {
+                  ev.stopPropagation();
+                  sendEntry(state[day], {
+                    okToast: "✓ Muse ට ගියා",
+                    failToast: "යැවීම තහවුරු කරන්න බැරි වුණා — ආයෙ ඔබන්න"
+                  });
+                });
+                summary.appendChild(sendBtn);
+              }
+            } else {
+              var e = document.createElement("div");
+              e.className = "empty-line";
+              e.textContent = "තවම දැම්මේ නැහැ — tap කරලා පුරවන්න";
+              summary.appendChild(e);
+            }
+          }
+
+          renderSummary();
+          return card;
+        }
+
+        function dayLine(day, e) {
+          var weekday = WEEKDAYS[(day - 1) % 7];
+          var parts = ["2026-11-" + (day < 10 ? "0" + day : day) + " (" + weekday + ")"];
+          if (e.arrival) parts.push("Arrival: " + fmtTime(e.arrival));
+          if (e.departure) parts.push("Departure: " + fmtTime(e.departure));
+          if (e.place) parts.push("Place: " + e.place);
+          if (e.work) parts.push("Work: " + e.work);
+          if (e.km) parts.push("KM: " + e.km);
+          if (e.deviation) parts.push("DEVIATION: ඔව්");
+          return parts.join(" | ");
+        }
+
+        function sameEntry(a, b) {
+          return (a.arrival || "") === (b.arrival || "") &&
+                 (a.departure || "") === (b.departure || "") &&
+                 (a.place || "") === (b.place || "") &&
+                 (a.work || "") === (b.work || "") &&
+                 (a.km || "") === (b.km || "") &&
+                 !!a.deviation === !!b.deviation &&
+                 !!a.duty === !!b.duty;
+        }
+
+        function sortedFilledDays() {
+          return Object.keys(state).map(Number).sort(function (a, b) { return a - b; });
+        }
+
+        function buildAllText() {
+          var days = sortedFilledDays();
+          return "SYSCGAA දිනපොත — නොවැම්බර් 2026\n" + days.map(function (day) { return dayLine(day, state[day]); }).join("\n");
+        }
+
+        var reviewPanel = document.getElementById("reviewPanel");
+        var reviewList = document.getElementById("reviewList");
+
+        function renderReview() {
+          var days = sortedFilledDays();
+          var rc = document.getElementById("reviewCount");
+          if (rc) rc.textContent = days.length;
+          reviewList.innerHTML = "";
+          if (!days.length) {
+            var empty = document.createElement("div");
+            empty.className = "review-empty";
+            empty.textContent = "තවම දවස් මුකුත් දාලා නැහැ.";
+            reviewList.appendChild(empty);
+            return;
+          }
+          days.forEach(function (day) {
+            var e = state[day];
+            var row = document.createElement("div");
+            row.className = "review-row";
+            var date = document.createElement("div");
+            date.className = "review-date";
+            date.appendChild(document.createTextNode("නොවැ " + day));
+            var wd = document.createElement("span");
+            wd.textContent = WEEKDAYS[(day - 1) % 7];
+            date.appendChild(wd);
+            var main = document.createElement("div");
+            main.className = "review-main";
+            var line = document.createElement("div");
+            line.textContent = (e.place || "") + (e.work && e.work !== e.place ? " · " + e.work : "");
+            main.appendChild(line);
+            if (e.arrival || e.departure) {
+              var t = document.createElement("div");
+              t.className = "rtime";
+              t.textContent = fmtTime(e.arrival) + (e.departure ? " – " + fmtTime(e.departure) : "");
+              main.appendChild(t);
+            }
+            if (e.km || e.deviation) {
+              var kd = document.createElement("div");
+              kd.className = "rtime";
+              var bits = [];
+              if (e.km) bits.push("දුර: " + e.km + " km");
+              if (e.deviation) bits.push("DEVIATION ✓");
+              kd.textContent = bits.join(" · ");
+              main.appendChild(kd);
+            }
+            if (IN_SYSCGAA[day] && sameEntry(e, PREFILLED[day])) {
+              var tag = document.createElement("div");
+              tag.className = "rtime";
+              tag.textContent = "SYSCGAA එකේ දැනටමත් තියෙන එක";
+              main.appendChild(tag);
+            }
+            var editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn";
+            editBtn.textContent = "වෙනස් කරන්න";
+            editBtn.addEventListener("click", function () { jumpToDay(day); });
+            row.appendChild(date);
+            row.appendChild(main);
+            row.appendChild(editBtn);
+            reviewList.appendChild(row);
+          });
+        }
+
+        function jumpToDay(day) {
+          reviewPanel.hidden = true;
+          applyFilter();
+          var card = daysEl.children[day - 1];
+          if (!card) return;
+          if (card._setOpen) card._setOpen(true);
+          setTimeout(function () { card.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60);
+        }
+
+        function updateProgress() {
+          var n = Object.keys(state).length;
+          document.getElementById("filledCount").textContent = n;
+          document.getElementById("progressFill").style.width = (n / 30 * 100) + "%";
+          var sent = Object.keys(state).filter(function (k) { return daySent[k]; }).length;
+          document.getElementById("sentLabel").textContent = " · " + sent + " ක් Muse ට ගිහින්";
+        }
+
+        function applyFilter() {
+          // Filter buttons removed — all 30 days always stay visible.
+          var cards = daysEl.children;
+          for (var i = 0; i < cards.length; i++) {
+            cards[i].style.display = "";
+          }
+        }
+
+        for (var d = 1; d <= 30; d++) daysEl.appendChild(makeDay(d));
+        updateProgress();
+        renderReview();
+
+        // On open, jump straight to today's card and open it — no scrolling from the top.
+        (function goToToday() {
+          var card = daysEl.children[todayDay - 1];
+          if (!card) return;
+          if (card._setOpen) card._setOpen(true);
+          setTimeout(function () {
+            card.scrollIntoView({ block: "start", behavior: "auto" });
+          }, 80);
+        })();
+
+        document.getElementById("reviewBtn").addEventListener("click", function () {
+          var opening = reviewPanel.hidden;
+          reviewPanel.hidden = !opening;
+          if (opening) {
+            renderReview();
+            reviewPanel.scrollIntoView({ block: "start", behavior: "smooth" });
+          }
+        });
+        document.getElementById("reviewCloseBtn").addEventListener("click", function () {
+          reviewPanel.hidden = true;
+          scroller.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // One single backup file, refreshed in place — same name every time,
+        // so repeated saves never pile up new files on the phone.
+        function downloadBackup(silent) {
+          var days = sortedFilledDays();
+          if (!days.length) { if (!silent) toast("Download කරන්න පුරවපු දවස් නැහැ"); return; }
+          try {
+            var blob = new Blob(["\ufeff" + buildAllText()], { type: "text/plain;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "SYSCGAA-dinpot-november-2026.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            if (!silent) toast("File එක download වුණා — phone එකේ තියෙනවා");
+          } catch (err) {
+            if (!silent) toast("Download කරන්න බැරි වුණා — ආයෙ උත්සාහ කරන්න");
+          }
+        }
+
+        document.getElementById("downloadBtn").addEventListener("click", function () {
+          downloadBackup(false);
+        });
+
+        // Warn before leaving ONLY when a filled day has not been confirmed
+        // sent to Muse yet (e.g. saved with no signal). Everything sent, or
+        // nothing entered, never triggers this.
+        window.addEventListener("beforeunload", function (e) {
+          var unsent = Object.keys(state).some(function (k) { return !daySent[k]; });
+          if (unsent) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+
+        document.getElementById("copyEmptyBtn").addEventListener("click", function () {
+          var remaining = 30 - Object.keys(state).length;
+          if (remaining <= 0) { toast("දවස් 30ම පුරවලා!"); return; }
+          // Jump to the first still-empty day and open it.
+          var target = null;
+          for (var dd = 1; dd <= 30; dd++) { if (!state[dd]) { target = dd; break; } }
+          if (target) jumpToDay(target);
+          toast("ඉතිරි හිස් දවස් " + remaining + "යි");
+        });
+      })();
+    </script>
+  </body>
+</html>
