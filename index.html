@@ -155,13 +155,13 @@
         -webkit-tap-highlight-color: transparent;
       }
       .time-chip:active { background: var(--accent-soft); }
-      .leave-label { font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
-      .leave-chip-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+      .leave-label { font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); }
+      .leave-chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
       .leave-chip {
         display: inline-flex; align-items: center;
         border: 1px solid var(--line); background: var(--surface-2);
         color: var(--accent-ink); border-radius: 999px;
-        padding: 4px 14px; font-size: 0.88rem; font-weight: 600;
+        padding: 4px 8px; font-size: 0.88rem; font-weight: 600;
         min-height: 34px;
         -webkit-tap-highlight-color: transparent;
       }
@@ -789,11 +789,12 @@
           var PERSONAL_LEAVE = "පුද්ගලික නිවාඩු";
           var HALF_LEAVE_WORK = "කාර්යාල රාජකාරි (වරුව නිවාඩු)";
           var leaveValue = "";
+          var leaveRow = document.createElement("div");
+          leaveRow.className = "leave-chip-row";
           var leaveLabel = document.createElement("div");
           leaveLabel.className = "leave-label";
           leaveLabel.textContent = "නිවාඩු";
-          var leaveRow = document.createElement("div");
-          leaveRow.className = "leave-chip-row";
+          leaveRow.appendChild(leaveLabel);
           var leaveBtns = {};
           [[LEAVE_DUTY, "රාජකාරි"], [LEAVE_PERSONAL, "පුද්ගලික"], [LEAVE_HALF, "Half Day"]].forEach(function (o) {
             var b = document.createElement("button");
@@ -804,7 +805,6 @@
             leaveBtns[o[0]] = b;
             leaveRow.appendChild(b);
           });
-          editor.insertBefore(leaveLabel, placeF.wrap);
           editor.insertBefore(leaveRow, placeF.wrap);
           function paintLeave() {
             Object.keys(leaveBtns).forEach(function (k) {
